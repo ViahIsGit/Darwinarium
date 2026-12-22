@@ -1,0 +1,19 @@
+# Build outputs & caches
+.build/
+DerivedData/
+*.xcarchive
+*.ipa
+*.dSYM
+
+# Proprietary firmware & user signing materials (never commit)
+*.ipsw
+*.aea
+*.dmg
+*.p12
+*.mobileprovision
+
+# OS / Editor
+.DS_Store
+__pycache__/
+*.pyc
+xcuserdata/

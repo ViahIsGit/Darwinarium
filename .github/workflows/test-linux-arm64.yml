@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+name: Test Linux ARM64 Engine & P2/P3 Checkpoints
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  linux-arm64-verification:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install cross-compiler and QEMU ARM64
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            g++-aarch64-linux-gnu gcc-aarch64-linux-gnu binutils-aarch64-linux-gnu \
+            clang cmake ninja-build qemu-system-arm cpio e2fsprogs zlib1g-dev patch curl python3
+
+      - name: Clone pinned tiann/iDroid commit
+        run: |
+          git clone https://github.com/tiann/iDroid.git .build/upstream-idroid
+          git -C .build/upstream-idroid checkout 0c6b13050abe5eb0cad2e418b95ab617aea28206
+
+      - name: Build and verify all Linux ARM64 checkpoints
+        env:
+          IDROID_SRC: ${{ github.workspace }}/.build/upstream-idroid
+        run: ./scripts/build-all-linux.sh

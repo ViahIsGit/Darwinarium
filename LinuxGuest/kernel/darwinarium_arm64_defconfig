@@ -1,0 +1,85 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+# Minimal ARM64 Linux kernel configuration fragment for Darwinarium Backend B.
+# Tuned exclusively for headless ikernel execution inside QEMU virt (ARM64):
+#   - Full SECCOMP + cBPF filter support (required by ikernel svc #0x80 trapping)
+#   - memfd_create, shmem, tmpfs, futex, epoll, eventfd, inotify, pidfd
+#   - VirtIO MMIO / PCI: Block, Network, Console/Serial, Entropy
+#   - Ext4 persistent rootfs + loop + overlayfs
+#   - ZERO Linux desktop/DRM/Framebuffer/Sound bloat (display & audio travel over HostLink)
+
+CONFIG_ARM64=y
+CONFIG_SMP=y
+CONFIG_NR_CPUS=8
+CONFIG_ARM64_4K_PAGES=y
+CONFIG_ARM64_VA_BITS_48=y
+CONFIG_ARM64_PTR_AUTH=y
+CONFIG_PREEMPT=y
+CONFIG_HIGH_RES_TIMERS=y
+CONFIG_NO_HZ_IDLE=y
+
+# Required by upstream tiann/iDroid ikernel
+CONFIG_SECCOMP=y
+CONFIG_SECCOMP_FILTER=y
+CONFIG_BPF=y
+CONFIG_BPF_SYSCALL=y
+CONFIG_HAVE_ARCH_SECCOMP_FILTER=y
+CONFIG_MEMFD_CREATE=y
+CONFIG_SHMEM=y
+CONFIG_TMPFS=y
+CONFIG_TMPFS_POSIX_ACL=y
+CONFIG_TMPFS_XATTR=y
+CONFIG_FUTEX=y
+CONFIG_FUTEX_PI=y
+CONFIG_EPOLL=y
+CONFIG_SIGNALFD=y
+CONFIG_TIMERFD=y
+CONFIG_EVENTFD=y
+CONFIG_INOTIFY_USER=y
+CONFIG_FANOTIFY=y
+CONFIG_SYSVIPC=y
+CONFIG_POSIX_MQUEUE=y
+CONFIG_CROSS_MEMORY_ATTACH=y
+CONFIG_PROC_FS=y
+CONFIG_SYSFS=y
+CONFIG_DEVTMPFS=y
+CONFIG_DEVTMPFS_MOUNT=y
+CONFIG_BLK_DEV_INITRD=y
+CONFIG_RD_GZIP=y
+
+# Storage & filesystems
+CONFIG_EXT4_FS=y
+CONFIG_EXT4_FS_POSIX_ACL=y
+CONFIG_EXT4_FS_SECURITY=y
+CONFIG_OVERLAY_FS=y
+CONFIG_BLK_DEV_LOOP=y
+
+# Networking (loopback + VirtIO-Net SLIRP + HostLink TCP 27042/27043)
+CONFIG_NET=y
+CONFIG_INET=y
+CONFIG_IPV6=y
+CONFIG_UNIX=y
+CONFIG_PACKET=y
+CONFIG_NETFILTER=y
+
+# QEMU ARM64 virt machine & VirtIO drivers
+CONFIG_ARCH_VIRT=y
+CONFIG_PCI=y
+CONFIG_PCI_HOST_GENERIC=y
+CONFIG_SERIAL_AMBA_PL011=y
+CONFIG_SERIAL_AMBA_PL011_CONSOLE=y
+CONFIG_VIRTIO=y
+CONFIG_VIRTIO_MMIO=y
+CONFIG_VIRTIO_PCI=y
+CONFIG_VIRTIO_BLK=y
+CONFIG_VIRTIO_NET=y
+CONFIG_VIRTIO_CONSOLE=y
+CONFIG_HW_RANDOM_VIRTIO=y
+CONFIG_RTC_CLASS=y
+CONFIG_RTC_DRV_PL031=y
+
+# Disable unnecessary desktop/graphics subsystems
+# CONFIG_DRM is not set
+# CONFIG_FB is not set
+# CONFIG_SOUND is not set
+# CONFIG_WLAN is not set
+# CONFIG_BT is not set

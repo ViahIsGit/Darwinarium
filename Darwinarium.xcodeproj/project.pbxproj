@@ -1,0 +1,298 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		48917FCC87F8E538153301F5 /* AudioEngineOutput.swift in Sources */ = {isa = PBXBuildFile; fileRef = 398BCB6F2C5CE932F49975A8 /* AudioEngineOutput.swift */; };
+		F9093EF8102E05458F494886 /* MetalFramebufferView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49DB63F1F97353B7919E930E /* MetalFramebufferView.swift */; };
+		AC7A130A287CD17E418C1DF3 /* QEMURunnerBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4622535D521874F30950129C /* QEMURunnerBridge.swift */; };
+		F88D9636738DE3F44ABBA32F /* FramebufferPresenter.metal in Sources */ = {isa = PBXBuildFile; fileRef = 8B82B04ACE91D2C68C05663C /* FramebufferPresenter.metal */; };
+		905EE422B43FA23A57B99960 /* DarwinariumTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E11404D8603D60C6D3AE4C5 /* DarwinariumTheme.swift */; };
+		A031104F44BC6FC872F97A41 /* CreateInstanceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BA0FC74AECD4BA67F875CD7 /* CreateInstanceView.swift */; };
+		DC87280C98E9F31FB0BCC7D9 /* DarwinariumApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A27809F11984FEED8AB65F1A /* DarwinariumApp.swift */; };
+		8431F1624CBAA8ED5BEBA977 /* DiagnosticsCenterView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69ADB02F7E8CE51536721861 /* DiagnosticsCenterView.swift */; };
+		DE18E73052F69468A3041199 /* ExternalDisplayController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3504B02D545DCA81D606FF4B /* ExternalDisplayController.swift */; };
+		32B235E25B5899231489B782 /* FirmwareManagerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5668F526773BC04D87B8A2C8 /* FirmwareManagerView.swift */; };
+		0B57A6BB12A1EF83058CE182 /* GuestSessionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1FF360E91CC55B7766C88A0 /* GuestSessionView.swift */; };
+		96E4A55A3922107680719CA6 /* InstanceConfigView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6EEFF782E4CA31A679ABD192 /* InstanceConfigView.swift */; };
+		F648A184F81D2FF67D3DE0B1 /* LibraryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC578DD7C0D75149D08839F7 /* LibraryView.swift */; };
+		B2497D3AE9E179600C351842 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 3DC83FDDE563C3DA2C95FB0E /* Assets.xcassets */; };
+		E28E2ECDC0B68E0858118A33 /* DarwinariumCore in Frameworks */ = {isa = PBXBuildFile; productRef = 484BD215F43F486A22DC64B6 /* DarwinariumCore */; };
+		6FAFA824F98251C2CAAB3C85 /* CDarwinariumBridge in Frameworks */ = {isa = PBXBuildFile; productRef = 948E5CB1041866C37810EF81 /* CDarwinariumBridge */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		C4410BA02D606B6028F17F90 /* Darwinarium.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Darwinarium.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		398BCB6F2C5CE932F49975A8 /* AudioEngineOutput.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DarwinariumApp/Rendering/AudioEngineOutput.swift"; sourceTree = "<group>"; };
+		49DB63F1F97353B7919E930E /* MetalFramebufferView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DarwinariumApp/Rendering/MetalFramebufferView.swift"; sourceTree = "<group>"; };
+		4622535D521874F30950129C /* QEMURunnerBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DarwinariumApp/Runtime/QEMURunnerBridge.swift"; sourceTree = "<group>"; };
+		8B82B04ACE91D2C68C05663C /* FramebufferPresenter.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = "DarwinariumApp/Shaders/FramebufferPresenter.metal"; sourceTree = "<group>"; };
+		8E11404D8603D60C6D3AE4C5 /* DarwinariumTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DarwinariumApp/Theme/DarwinariumTheme.swift"; sourceTree = "<group>"; };
+		9BA0FC74AECD4BA67F875CD7 /* CreateInstanceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DarwinariumApp/Views/CreateInstanceView.swift"; sourceTree = "<group>"; };
+		A27809F11984FEED8AB65F1A /* DarwinariumApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DarwinariumApp/Views/DarwinariumApp.swift"; sourceTree = "<group>"; };
+		69ADB02F7E8CE51536721861 /* DiagnosticsCenterView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DarwinariumApp/Views/DiagnosticsCenterView.swift"; sourceTree = "<group>"; };
+		3504B02D545DCA81D606FF4B /* ExternalDisplayController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DarwinariumApp/Views/ExternalDisplayController.swift"; sourceTree = "<group>"; };
+		5668F526773BC04D87B8A2C8 /* FirmwareManagerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DarwinariumApp/Views/FirmwareManagerView.swift"; sourceTree = "<group>"; };
+		E1FF360E91CC55B7766C88A0 /* GuestSessionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DarwinariumApp/Views/GuestSessionView.swift"; sourceTree = "<group>"; };
+		6EEFF782E4CA31A679ABD192 /* InstanceConfigView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DarwinariumApp/Views/InstanceConfigView.swift"; sourceTree = "<group>"; };
+		EC578DD7C0D75149D08839F7 /* LibraryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DarwinariumApp/Views/LibraryView.swift"; sourceTree = "<group>"; };
+		3DC83FDDE563C3DA2C95FB0E /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "DarwinariumApp/Assets.xcassets"; sourceTree = "<group>"; };
+		A9CB5F68A2F0661E551CF98E /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "DarwinariumApp/Info.plist"; sourceTree = "<group>"; };
+		C8969CF1DB04E9D50FDCB030 /* Darwinarium.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "DarwinariumApp/Darwinarium.entitlements"; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		CF5BDB0BEAFE176F9629192A /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E28E2ECDC0B68E0858118A33 /* DarwinariumCore in Frameworks */,
+				6FAFA824F98251C2CAAB3C85 /* CDarwinariumBridge in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		DF891E785808226D241F246E = {
+			isa = PBXGroup;
+			children = (
+				398BCB6F2C5CE932F49975A8 /* AudioEngineOutput.swift */,
+				49DB63F1F97353B7919E930E /* MetalFramebufferView.swift */,
+				4622535D521874F30950129C /* QEMURunnerBridge.swift */,
+				8B82B04ACE91D2C68C05663C /* FramebufferPresenter.metal */,
+				8E11404D8603D60C6D3AE4C5 /* DarwinariumTheme.swift */,
+				9BA0FC74AECD4BA67F875CD7 /* CreateInstanceView.swift */,
+				A27809F11984FEED8AB65F1A /* DarwinariumApp.swift */,
+				69ADB02F7E8CE51536721861 /* DiagnosticsCenterView.swift */,
+				3504B02D545DCA81D606FF4B /* ExternalDisplayController.swift */,
+				5668F526773BC04D87B8A2C8 /* FirmwareManagerView.swift */,
+				E1FF360E91CC55B7766C88A0 /* GuestSessionView.swift */,
+				6EEFF782E4CA31A679ABD192 /* InstanceConfigView.swift */,
+				EC578DD7C0D75149D08839F7 /* LibraryView.swift */,
+				3DC83FDDE563C3DA2C95FB0E /* Assets.xcassets */,
+				A9CB5F68A2F0661E551CF98E /* Info.plist */,
+				C8969CF1DB04E9D50FDCB030 /* Darwinarium.entitlements */,
+				00C45FD35CB0F9C5F764F070 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		00C45FD35CB0F9C5F764F070 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				C4410BA02D606B6028F17F90 /* Darwinarium.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		F658747F5B0EB3ADFBCDA516 /* Darwinarium */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = D28A2B497FA98060CD1B56AC /* Build configuration list for PBXNativeTarget "Darwinarium" */;
+			buildPhases = (
+				1CDF2F71A52B082132B04DFF /* Sources */,
+				CF5BDB0BEAFE176F9629192A /* Frameworks */,
+				C02F1309AF4906C92F1EAD44 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Darwinarium;
+			packageProductDependencies = (
+				484BD215F43F486A22DC64B6 /* DarwinariumCore */,
+				948E5CB1041866C37810EF81 /* CDarwinariumBridge */,
+			);
+			productName = Darwinarium;
+			productReference = C4410BA02D606B6028F17F90 /* Darwinarium.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		DBF3B3DAD64A1E4EF2522F7B /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+				ORGANIZATIONNAME = DKLabs;
+			};
+			buildConfigurationList = 3D29D9F3A882C4202964FB56 /* Build configuration list for PBXProject "Darwinarium" */;
+			compatibilityVersion = "Xcode 15.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				"pt-BR",
+				Base,
+			);
+			mainGroup = DF891E785808226D241F246E;
+			packageReferences = (
+				7425A2B1FBEB33564EC81D0B /* XCLocalSwiftPackageReference "DarwinariumCore" */,
+			);
+			productRefGroup = 00C45FD35CB0F9C5F764F070 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				F658747F5B0EB3ADFBCDA516 /* Darwinarium */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		C02F1309AF4906C92F1EAD44 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B2497D3AE9E179600C351842 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		1CDF2F71A52B082132B04DFF /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				48917FCC87F8E538153301F5 /* AudioEngineOutput.swift in Sources */,
+				F9093EF8102E05458F494886 /* MetalFramebufferView.swift in Sources */,
+				AC7A130A287CD17E418C1DF3 /* QEMURunnerBridge.swift in Sources */,
+				F88D9636738DE3F44ABBA32F /* FramebufferPresenter.metal in Sources */,
+				905EE422B43FA23A57B99960 /* DarwinariumTheme.swift in Sources */,
+				A031104F44BC6FC872F97A41 /* CreateInstanceView.swift in Sources */,
+				DC87280C98E9F31FB0BCC7D9 /* DarwinariumApp.swift in Sources */,
+				8431F1624CBAA8ED5BEBA977 /* DiagnosticsCenterView.swift in Sources */,
+				DE18E73052F69468A3041199 /* ExternalDisplayController.swift in Sources */,
+				32B235E25B5899231489B782 /* FirmwareManagerView.swift in Sources */,
+				0B57A6BB12A1EF83058CE182 /* GuestSessionView.swift in Sources */,
+				96E4A55A3922107680719CA6 /* InstanceConfigView.swift in Sources */,
+				F648A184F81D2FF67D3DE0B1 /* LibraryView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		855D4B0C75ECD556474FD8F5 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MARKETING_VERSION = "0.1.0-alpha";
+				CURRENT_PROJECT_VERSION = 1;
+				SDKROOT = iphoneos;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		4E74312DBBD620AE1CB5D771 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MARKETING_VERSION = "0.1.0-alpha";
+				CURRENT_PROJECT_VERSION = 1;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		112DB64EE5DD2663C7F9CA6C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = DarwinariumApp/Darwinarium.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = DarwinariumApp/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = space.dksocial.darwinarium;
+				PRODUCT_NAME = Darwinarium;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		1DD7FB0A527F4C0E67C68D57 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = DarwinariumApp/Darwinarium.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = DarwinariumApp/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = space.dksocial.darwinarium;
+				PRODUCT_NAME = Darwinarium;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		3D29D9F3A882C4202964FB56 /* Build configuration list for PBXProject "Darwinarium" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				855D4B0C75ECD556474FD8F5 /* Debug */,
+				4E74312DBBD620AE1CB5D771 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		D28A2B497FA98060CD1B56AC /* Build configuration list for PBXNativeTarget "Darwinarium" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				112DB64EE5DD2663C7F9CA6C /* Debug */,
+				1DD7FB0A527F4C0E67C68D57 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		7425A2B1FBEB33564EC81D0B /* XCLocalSwiftPackageReference "DarwinariumCore" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = DarwinariumCore;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		484BD215F43F486A22DC64B6 /* DarwinariumCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 7425A2B1FBEB33564EC81D0B /* XCLocalSwiftPackageReference "DarwinariumCore" */;
+			productName = DarwinariumCore;
+		};
+		948E5CB1041866C37810EF81 /* CDarwinariumBridge */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 7425A2B1FBEB33564EC81D0B /* XCLocalSwiftPackageReference "DarwinariumCore" */;
+			productName = CDarwinariumBridge;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = DBF3B3DAD64A1E4EF2522F7B /* Project object */;
+}

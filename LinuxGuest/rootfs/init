@@ -1,0 +1,65 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Darwinarium Minimal Embedded Linux ARM64 PID 1 (/init)
+# Headless, invisible to the end user: prepares proc/sys/dev/shm/seccomp/net/virtio-blk,
+# emits structured telemetry markers for DiagnosticsEngine, and launches upstream ikernel.
+
+export PATH=/usr/local/bin:/usr/bin:/bin:/sbin
+
+mount -t proc proc /proc
+mount -t sysfs sysfs /sys
+mount -t devtmpfs devtmpfs /dev 2>/dev/null || true
+mkdir -p /dev/pts /dev/shm /tmp /mnt/guest /run
+mount -t devpts devpts /dev/pts 2>/dev/null || true
+mount -t tmpfs -o mode=1777 tmpfs /dev/shm
+mount -t tmpfs -o mode=1777 tmpfs /tmp
+
+echo "[DARWINARIUM:STAGE=LINUX_INIT]"
+echo "Darwinarium Linux init (Nebula 0.1.0-alpha) — kernel $(uname -r) $(uname -m)"
+
+# Load minimal virtio/ext4 kernel modules in dependency order
+KVER="$(uname -r)"
+MODDIR="/lib/modules/$KVER"
+if [ -d "$MODDIR" ]; then
+  for mod in virtio virtio_ring virtio_mmio virtio_pci_modern_dev virtio_pci_legacy_dev virtio_pci virtio_blk failover net_failover virtio_net virtio_console crc16 crc32c_generic mbcache jbd2 ext4; do
+    [ -f "$MODDIR/${mod}.ko" ] && insmod "$MODDIR/${mod}.ko" 2>/dev/null || true
+  done
+fi
+
+# Verify seccomp & BPF availability for ikernel
+SECCOMP_STATUS="$(grep -E '^Seccomp:' /proc/self/status 2>/dev/null || echo 'Seccomp: unknown')"
+echo "[darwinarium-init] $SECCOMP_STATUS | MemTotal: $(awk '/MemTotal/{print $2,$3}' /proc/meminfo)"
+
+# Configure loopback + VirtIO-Net (if present) for HostLink TCP 27042/27043 & guest networking
+ip link set lo up 2>/dev/null || ifconfig lo 127.0.0.1 up 2>/dev/null || true
+if [ -d /sys/class/net/eth0 ]; then
+  ip link set eth0 up 2>/dev/null || ifconfig eth0 up 2>/dev/null || true
+  # QEMU user-mode SLIRP default guest IP
+  ip addr add 10.0.2.15/24 dev eth0 2>/dev/null || ifconfig eth0 10.0.2.15 netmask 255.255.255.0 up 2>/dev/null || true
+  ip route add default via 10.0.2.2 2>/dev/null || route add default gw 10.0.2.2 2>/dev/null || true
+  echo "nameserver 10.0.2.3" > /etc/resolv.conf
+  echo "[darwinarium-init] VirtIO-Net eth0 configured (10.0.2.15/24 via 10.0.2.2)"
+fi
+
+# Parse kernel command line parameters
+MODE="guest"
+GUEST_OS="ios"
+GUEST_MODEL="iPhone14,7"
+for arg in $(cat /proc/cmdline); do
+  case "$arg" in
+    darwinarium.mode=*) MODE="${arg#*=}" ;;
+    darwinarium.os=*) GUEST_OS="${arg#*=}" ;;
+    darwinarium.model=*) GUEST_MODEL="${arg#*=}" ;;
+  esac
+done
+
+# Mount persistent VirtIO-Blk guest disk if attached
+if [ -b /dev/vda ]; then
+  if mount -t ext4 /dev/vda /mnt/guest 2>/dev/null; then
+    echo "[darwinarium-init] Mounted persistent VirtIO-Blk /dev/vda -> /mnt/guest"
+  else
+    echo "[darwinarium-init] Note: /dev/vda present but not formatted ext4 yet"
+  fi
+fi
+
+exec /usr/local/bin/darwinarium-agent.sh "$MODE" "$GUEST_OS" "$GUEST_MODEL"

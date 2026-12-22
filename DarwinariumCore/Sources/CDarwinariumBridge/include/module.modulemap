@@ -1,0 +1,4 @@
+module CDarwinariumBridge {
+    header "darwinarium_bridge.h"
+    export *
+}

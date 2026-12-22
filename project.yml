@@ -1,0 +1,63 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# XcodeGen specification for Darwinarium 0.1.0-alpha (Nebula) by DKLabs
+name: Darwinarium
+options:
+  bundleIdPrefix: space.dksocial
+  deploymentTarget:
+    iOS: "18.0"
+  xcodeVersion: "16.0"
+  createIntermediateGroups: true
+
+packages:
+  DarwinariumCore:
+    path: DarwinariumCore
+
+settings:
+  base:
+    MARKETING_VERSION: 0.1.0-alpha
+    CURRENT_PROJECT_VERSION: 1
+    SWIFT_VERSION: "6.0"
+    IPHONEOS_DEPLOYMENT_TARGET: "18.0"
+    TARGETED_DEVICE_FAMILY: "1,2"
+    SUPPORTS_MACCATALYST: NO
+    CODE_SIGN_STYLE: Automatic
+
+targets:
+  Darwinarium:
+    type: application
+    platform: iOS
+    sources:
+      - path: DarwinariumApp
+        excludes:
+          - "**/*.md"
+    info:
+      path: DarwinariumApp/Info.plist
+    entitlements:
+      path: DarwinariumApp/Darwinarium.entitlements
+    settings:
+      base:
+        PRODUCT_NAME: Darwinarium
+        PRODUCT_BUNDLE_IDENTIFIER: space.dksocial.darwinarium
+        INFOPLIST_FILE: DarwinariumApp/Info.plist
+        CODE_SIGN_ENTITLEMENTS: DarwinariumApp/Darwinarium.entitlements
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        MTL_ENABLE_DEBUG_INFO: INCLUDE_SOURCE
+    dependencies:
+      - package: DarwinariumCore
+        product: DarwinariumCore
+      - sdk: Metal.framework
+      - sdk: MetalKit.framework
+      - sdk: AVFoundation.framework
+      - sdk: Network.framework
+      - sdk: GameController.framework
+
+schemes:
+  Darwinarium:
+    build:
+      targets:
+        Darwinarium: all
+    run:
+      config: Debug
+    archive:
+      config: Release

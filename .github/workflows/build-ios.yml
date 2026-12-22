@@ -1,0 +1,105 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+name: Build Darwinarium iOS ARM64 & Unsigned IPA
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      macos_runner:
+        description: "macOS runner label (e.g. macos-15 or macos-26)"
+        type: string
+        default: "macos-15"
+
+jobs:
+  build-linux-arm64-engine:
+    name: Build & Verify Linux ARM64 Engine (ikernel + fwprep + RootFS + P2/P3)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Checkout Darwinarium
+        uses: actions/checkout@v4
+
+      - name: Install ARM64 Linux cross-build & QEMU validation tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            g++-aarch64-linux-gnu gcc-aarch64-linux-gnu binutils-aarch64-linux-gnu \
+            build-essential clang cmake ninja-build cpio e2fsprogs zlib1g-dev \
+            patch curl python3 qemu-system-arm zip unzip
+
+      - name: Clone pinned upstream tiann/iDroid commit
+        run: |
+          git clone https://github.com/tiann/iDroid.git .build/upstream-idroid
+          git -C .build/upstream-idroid checkout 0c6b13050abe5eb0cad2e418b95ab617aea28206
+
+      - name: Build static ARM64 ikernel, minimal Linux kernel & RootFS
+        env:
+          IDROID_SRC: ${{ github.workspace }}/.build/upstream-idroid
+        run: |
+          ./Engine/ikernel/build-ikernel.sh
+          ./Engine/fwprep/build-fwprep.sh
+          ./LinuxGuest/kernel/build-kernel.sh
+          ./LinuxGuest/rootfs/build-rootfs.sh
+
+      - name: Run CDarwinariumBridge C unit tests & P2/P3 QEMU ARM64 boot tests
+        run: |
+          clang -std=c11 -Wall -Wextra -Werror \
+            -IDarwinariumCore/Sources/CDarwinariumBridge/include \
+            DarwinariumCore/Sources/CDarwinariumBridge/darwinarium_bridge.c \
+            tests/test_c_bridge.c -lpthread -o .build/test_c_bridge
+          ./.build/test_c_bridge
+          python3 tests/test_project_integrity.py
+          python3 tests/test_qemu_boot.py
+
+      - name: Upload Linux ARM64 Guest Runtime Bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: darwinarium-linux-arm64-runtime
+          path: |
+            .build/artifacts/linux-arm64/Image
+            .build/artifacts/linux-arm64/initramfs.cpio.gz
+            .build/artifacts/linux-arm64/ikernel
+            .build/artifacts/linux-arm64/*.sha256
+          retention-days: 14
+
+  build-ios-unsigned-ipa:
+    name: Build SwiftUI App, Run Tests & Package Unsigned IPA (macOS)
+    runs-on: ${{ inputs.macos_runner || 'macos-15' }}
+    needs: build-linux-arm64-engine
+    timeout-minutes: 90
+    steps:
+      - name: Checkout Darwinarium
+        uses: actions/checkout@v4
+
+      - name: Select newest Xcode and verify iOS SDK
+        run: |
+          LATEST_XCODE="$(ls -d /Applications/Xcode*.app 2>/dev/null | sort -V | tail -n1 || true)"
+          if [ -n "$LATEST_XCODE" ]; then
+            sudo xcode-select -s "$LATEST_XCODE/Contents/Developer"
+          fi
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+          swift --version
+
+      - name: Download verified Linux ARM64 Guest Runtime artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: darwinarium-linux-arm64-runtime
+          path: .build/artifacts/linux-arm64
+
+      - name: Run DarwinariumCore Swift Package unit tests
+        run: swift test --package-path DarwinariumCore
+
+      - name: Build & Package Darwinarium-0.1.0-alpha-unsigned.ipa + SHA-256
+        run: ./scripts/build-ios-ipa.sh
+
+      - name: Upload Unsigned IPA & SHA-256 Checksum
+        uses: actions/upload-artifact@v4
+        with:
+          name: Darwinarium-0.1.0-alpha-unsigned-ipa
+          path: |
+            .build/release/Darwinarium-0.1.0-alpha-unsigned.ipa
+            .build/release/Darwinarium-0.1.0-alpha-unsigned.ipa.sha256
+          retention-days: 30
