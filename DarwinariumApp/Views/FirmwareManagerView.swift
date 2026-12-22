@@ -16,6 +16,7 @@ struct FirmwareManagerView: View {
     @State private var isWorking = false
     @State private var errorMessage: String?
     @State private var lastCheckpoint: FirmwareCacheCheckpoint?
+    @State private var activeTask: Task<Void, Never>?
 
     private static let formatter: ByteCountFormatter = {
         let f = ByteCountFormatter()
@@ -87,6 +88,8 @@ struct FirmwareManagerView: View {
                         }
                         if isWorking {
                             Button("Cancel", role: .destructive) {
+                                activeTask?.cancel()
+                                activeTask = nil
                                 appState.firmwareManager.cancelActiveTask()
                                 isWorking = false
                             }
@@ -103,7 +106,7 @@ struct FirmwareManagerView: View {
                 }
 
                 Section {
-                    Text("Darwinarium does not bundle proprietary Apple firmware. Official IPSW files are verified with CRC32 and staged per instance in isolated low-memory chunks via fwprep.")
+                    Text("Darwinarium does not bundle proprietary Apple firmware. Official IPSW members are fetched directly from Apple's CDN via resumable HTTP Byte Ranges, verified with CRC32, and stored isolated per instance.")
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                 }
@@ -138,7 +141,8 @@ struct FirmwareManagerView: View {
         errorMessage = nil
         let fwDir = appState.store.firmwareDirectory(for: instance.id)
 
-        Task {
+        activeTask?.cancel()
+        activeTask = Task {
             let granted = url.startAccessingSecurityScopedResource()
             defer { if granted { url.stopAccessingSecurityScopedResource() } }
             do {
@@ -161,7 +165,9 @@ struct FirmwareManagerView: View {
                 }
             } catch {
                 await MainActor.run {
-                    errorMessage = error.localizedDescription
+                    if !(error is CancellationError) {
+                        errorMessage = error.localizedDescription
+                    }
                     isWorking = false
                 }
             }
@@ -169,46 +175,35 @@ struct FirmwareManagerView: View {
     }
 
     private func startOfficialCDNDownload() {
-        guard let url = URL(string: profile.ipswURLString) else {
-            errorMessage = "Invalid Apple CDN URL in profile."
-            return
-        }
         isWorking = true
         errorMessage = nil
-        progress = FirmwareProgress(
-            stage: .inspectingManifest,
-            fractionCompleted: 0.05,
-            bytesCompleted: 0,
-            bytesTotal: profile.totalDownloadBytes,
-            currentItem: url.lastPathComponent,
-            detailMessage: "Probing Apple CDN HTTP Range support & ZIP64 Central Directory..."
-        )
+        let fwDir = appState.store.firmwareDirectory(for: instance.id)
 
-        Task {
+        activeTask?.cancel()
+        activeTask = Task {
             do {
-                var req = URLRequest(url: url)
-                req.httpMethod = "HEAD"
-                req.setValue("Darwinarium/\(DarwinariumIdentity.version)", forHTTPHeaderField: "User-Agent")
-                let (_, response) = try await URLSession.shared.data(for: req)
-                guard let http = response as? HTTPURLResponse, (200...299).contains(http.statusCode) else {
-                    throw NSError(domain: "DarwinariumFirmware", code: 1004, userInfo: [
-                        NSLocalizedDescriptionKey: "Apple CDN unreachable or returned non-2xx status. Import a local IPSW via Files instead."
-                    ])
+                try await appState.firmwareManager.downloadOfficialProfileMembers(
+                    profile: profile,
+                    destinationDir: fwDir
+                ) { update in
+                    Task { @MainActor in
+                        self.progress = update
+                    }
                 }
                 await MainActor.run {
-                    progress = FirmwareProgress(
-                        stage: .downloadingMembers,
-                        fractionCompleted: 0.12,
-                        bytesCompleted: 0,
-                        bytesTotal: profile.totalDownloadBytes,
-                        currentItem: profile.members.first?.filename ?? url.lastPathComponent,
-                        detailMessage: "CDN verified (HTTP \(http.statusCode), Accept-Ranges: \(http.value(forHTTPHeaderField: "Accept-Ranges") ?? "unknown")). Ready for staged byte-range download."
-                    )
+                    var updated = instance
+                    updated.firmwareInstalled = true
+                    updated.state = .stopped
+                    appState.updateInstance(updated)
+                    lastCheckpoint = appState.firmwareManager.loadCheckpoint(in: fwDir)
                     isWorking = false
                 }
             } catch {
                 await MainActor.run {
-                    errorMessage = error.localizedDescription
+                    if !(error is CancellationError) {
+                        errorMessage = error.localizedDescription
+                    }
+                    lastCheckpoint = appState.firmwareManager.loadCheckpoint(in: fwDir)
                     isWorking = false
                 }
             }

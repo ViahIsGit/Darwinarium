@@ -96,7 +96,8 @@ struct LibraryView: View {
     private var headerSummaryCard: some View {
         let availBytes = MemoryBudgetValidator.currentProcessAvailableBytes()
         let physBytes = MemoryBudgetValidator.currentPhysicalRAMBytes()
-        return VStack(alignment: .leading, spacing: 8) {
+        let jit = appState.jitProbe
+        return VStack(alignment: .leading, spacing: 10) {
             HStack {
                 Image(systemName: "sparkles")
                     .foregroundStyle(DarwinariumTheme.accentPurple)
@@ -104,13 +105,21 @@ struct LibraryView: View {
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(DarwinariumTheme.accentPurple)
                 Spacer()
-                Text(DarwinariumIdentity.developer)
-                    .font(.caption2.monospaced())
-                    .foregroundStyle(.secondary)
+                HStack(spacing: 5) {
+                    Circle()
+                        .fill(jit.jitAvailable ? DarwinariumTheme.statusGreen : DarwinariumTheme.statusAmber)
+                        .frame(width: 7, height: 7)
+                    Text(jit.jitAvailable ? "JIT Ativo" : "No-JIT (TCI)")
+                        .font(.caption2.weight(.semibold))
+                }
+                .padding(.horizontal, 9)
+                .padding(.vertical, 4)
+                .background((jit.jitAvailable ? DarwinariumTheme.statusGreen : DarwinariumTheme.statusAmber).opacity(0.18), in: Capsule())
+                .foregroundStyle(jit.jitAvailable ? DarwinariumTheme.statusGreen : DarwinariumTheme.statusAmber)
             }
             Text("Guest OS Library")
                 .font(.title3.weight(.bold))
-            Text("Runs real iOS, macOS, and iPadOS userspaces via Backend B (Embedded Linux ARM64 + ikernel) with No-JIT priority.")
+            Text("Runs real iOS, macOS, and iPadOS userspaces via Backend B (Embedded QEMU ARM64 TCI/JIT + Linux + ikernel).")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
             HStack(spacing: 12) {
@@ -120,6 +129,44 @@ struct LibraryView: View {
                 )
                 .font(.caption2.monospaced())
                 .foregroundStyle(.secondary)
+                Spacer()
+                Text("PID \(jit.pid)")
+                    .font(.caption2.monospaced())
+                    .foregroundStyle(.secondary)
+            }
+
+            HStack(spacing: 8) {
+                if !jit.jitAvailable {
+                    Button {
+                        appState.requestStikDebugJIT()
+                    } label: {
+                        Label("Ativar JIT (StikDebug)", systemImage: "bolt.shield")
+                            .font(.caption.weight(.semibold))
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.bordered)
+                    .tint(DarwinariumTheme.accentPurple)
+                } else {
+                    Button {
+                        appState.refreshJITStatus()
+                    } label: {
+                        Label("JIT Verificado (\(jit.hexFlagsString))", systemImage: "checkmark.seal.fill")
+                            .font(.caption.weight(.semibold))
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.bordered)
+                    .tint(DarwinariumTheme.statusGreen)
+                }
+
+                Button {
+                    appState.launchProbeSelfTest()
+                } label: {
+                    Label("Testar Linux + ikernel (P3)", systemImage: "terminal.fill")
+                        .font(.caption.weight(.semibold))
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(DarwinariumTheme.accentPurple)
             }
         }
         .padding(16)

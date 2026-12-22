@@ -51,5 +51,11 @@
 	</array>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Darwinarium connects over local loopback to the embedded guest HostLink display and audio bridge.</string>
+	<key>LSApplicationQueriesSchemes</key>
+	<array>
+		<string>stikdebug</string>
+		<string>altstore</string>
+		<string>sidestore</string>
+	</array>
 </dict>
 </plist>

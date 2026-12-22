@@ -47,10 +47,19 @@ if [ -f .build/artifacts/linux-arm64/Image ] && [ -f .build/artifacts/linux-arm6
   cp -f .build/artifacts/linux-arm64/initramfs.cpio.gz "$APP_BUNDLE/LinuxGuest/initramfs.cpio.gz"
 fi
 
-echo "[darwinarium] Verifying bundle metadata..."
+# Fetch & embed open-source QEMU ARM64 (Threaded TCI No-JIT + TCG JIT) frameworks
+echo "[darwinarium] Staging embedded QEMU ARM64 (TCI + JIT) frameworks..."
+./Engine/qemu-ios/fetch-utm-qemu-frameworks.sh
+mkdir -p "$APP_BUNDLE/Frameworks"
+cp -R .build/qemu-ios-frameworks/*.framework "$APP_BUNDLE/Frameworks/"
+
+echo "[darwinarium] Verifying bundle metadata and embedded QEMU frameworks..."
 test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP_BUNDLE/Info.plist")" = "space.dksocial.darwinarium"
 test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP_BUNDLE/Info.plist")" = "0.1.0-alpha"
+test -f "$APP_BUNDLE/Frameworks/qemu-aarch64-softmmu.framework/qemu-aarch64-softmmu"
+test -f "$APP_BUNDLE/Frameworks/qemu-aarch64-softmmu-jit.framework/qemu-aarch64-softmmu-jit"
 lipo -info "$APP_BUNDLE/Darwinarium"
+ls -la "$APP_BUNDLE/Frameworks/"
 
 cp -R "$APP_BUNDLE" "$STAGING/Payload/Darwinarium.app"
 (cd "$STAGING" && zip -qry "$RELEASE/$IPA_NAME" Payload)

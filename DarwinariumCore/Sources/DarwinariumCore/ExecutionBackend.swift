@@ -93,3 +93,61 @@ public struct DarwinNativeFeasibilityReport: Sendable, Equatable {
         recommendedBackend: .embeddedLinuxQEMU
     )
 }
+
+/// Live OS-level JIT capability snapshot queried directly via `csops`, `sysctl(P_TRACED)`, and `mmap(MAP_JIT)`.
+public struct JITProbeSnapshot: Sendable, Equatable {
+    public let pid: Int32
+    public let csopsFlags: UInt32
+    public let csopsOK: Bool
+    public let csDebugged: Bool
+    public let csKillDisabled: Bool
+    public let pTraced: Bool
+    public let mapJITOK: Bool
+    public let jitAvailable: Bool
+    public let summary: String
+
+    public static func current() -> JITProbeSnapshot {
+        var raw = drw_jit_probe_t()
+        drw_probe_jit_status(&raw)
+        let summaryStr = withUnsafePointer(to: raw.summary) { ptr in
+            ptr.withMemoryRebound(to: CChar.self, capacity: 256) { String(cString: $0) }
+        }
+        return JITProbeSnapshot(
+            pid: raw.pid,
+            csopsFlags: raw.csops_flags,
+            csopsOK: raw.csops_ok,
+            csDebugged: raw.cs_debugged,
+            csKillDisabled: raw.cs_kill_disabled,
+            pTraced: raw.p_traced,
+            mapJITOK: raw.map_jit_ok,
+            jitAvailable: raw.jit_available,
+            summary: summaryStr
+        )
+    }
+
+    public var runtimeState: JITRuntimeState {
+        jitAvailable ? .activeLegitimate : .unavailableOnDevice
+    }
+
+    public var hexFlagsString: String {
+        String(format: "0x%08X", csopsFlags)
+    }
+}
+
+/// Builds StikDebug deep-link URLs matching DKLabs Lomirium's exact contract.
+public enum StikDebugURLBuilder: Sendable {
+    public static let probeURL = URL(string: "stikdebug://")!
+
+    public static func enableJITURL(
+        bundleIdentifier: String = DarwinariumIdentity.bundleIdentifier,
+        pid: Int32 = JITProbeSnapshot.current().pid
+    ) -> URL? {
+        guard !bundleIdentifier.isEmpty, pid > 0 else { return nil }
+        var allowed = CharacterSet.urlQueryAllowed
+        allowed.remove(charactersIn: "&=+#")
+        guard let encoded = bundleIdentifier.addingPercentEncoding(withAllowedCharacters: allowed) else {
+            return nil
+        }
+        return URL(string: "stikdebug://enable-jit?bundle-id=\(encoded)&pid=\(pid)&script-name=universal.js")
+    }
+}

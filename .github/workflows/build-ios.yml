@@ -92,8 +92,16 @@ jobs:
       - name: Run DarwinariumCore Swift Package unit tests
         run: swift test --package-path DarwinariumCore
 
+      - name: Cache embedded QEMU ARM64 (TCI + JIT) iOS frameworks
+        uses: actions/cache@v4
+        with:
+          path: .build/qemu-ios-frameworks
+          key: utm-qemu-arm64-ios-v5.0.9-2-${{ hashFiles('Engine/qemu-ios/fetch-utm-qemu-frameworks.sh') }}
+
       - name: Build & Package Darwinarium-0.1.0-alpha-unsigned.ipa + SHA-256
-        run: ./scripts/build-ios-ipa.sh
+        run: |
+          chmod +x Engine/qemu-ios/fetch-utm-qemu-frameworks.sh scripts/build-ios-ipa.sh
+          ./scripts/build-ios-ipa.sh
 
       - name: Upload Unsigned IPA & SHA-256 Checksum
         uses: actions/upload-artifact@v4

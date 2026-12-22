@@ -26,12 +26,35 @@ struct DiagnosticsCenterView: View {
     var body: some View {
         NavigationStack {
             List {
-                Section("Runtime Status") {
+                Section("Runtime & Live JIT Status") {
+                    let jit = appState.jitProbe
                     LabeledContent("App Version", value: DarwinariumIdentity.fullDisplayVersion)
                     LabeledContent("Backend", value: diagnostics?.activeBackend.displayName ?? ExecutionBackendKind.embeddedLinuxQEMU.displayName)
-                    LabeledContent("JIT Status", value: diagnostics?.jitState.rawValue ?? JITRuntimeState.disabledNoJIT.rawValue)
+                    LabeledContent("JIT Status", value: jit.jitAvailable ? "Active (Legitimate JIT)" : "No-JIT (Threaded TCI)")
+                    LabeledContent("PID / csops Flags", value: "\(jit.pid) · \(jit.hexFlagsString)")
+                    LabeledContent("CS_DEBUGGED / P_TRACED / MAP_JIT", value: "\(jit.csDebugged ? "YES" : "NO") / \(jit.pTraced ? "YES" : "NO") / \(jit.mapJITOK ? "YES" : "NO")")
                     LabeledContent("Last Boot Stage", value: appState.activeBootStage.rawValue)
                     LabeledContent("Last Exit Reason", value: diagnostics?.lastExitReason ?? appState.activeInstance?.lastExitReason ?? "None")
+
+                    HStack(spacing: 10) {
+                        Button {
+                            appState.refreshJITStatus()
+                            DarwinariumTheme.triggerHaptic(.light)
+                        } label: {
+                            Label("Reverificar JIT", systemImage: "arrow.clockwise")
+                                .frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.bordered)
+
+                        Button {
+                            appState.requestStikDebugJIT()
+                        } label: {
+                            Label("Ativar via StikDebug", systemImage: "bolt.shield")
+                                .frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .tint(DarwinariumTheme.accentPurple)
+                    }
                 }
 
                 Section("Host Telemetry (Real)") {

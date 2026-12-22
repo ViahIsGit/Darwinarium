@@ -26,6 +26,29 @@ public struct VMLaunchConfiguration: Sendable {
     public let kernelPath: String
     public let initrdPath: String
     public let diskImagePath: String
+    public let bootMode: String // "guest" or "probe"
+
+    public init(
+        instance: GuestInstance,
+        approvedRAMMiB: Int,
+        approvedVCPUs: Int,
+        panelPort: UInt16,
+        audioPort: UInt16,
+        kernelPath: String,
+        initrdPath: String,
+        diskImagePath: String,
+        bootMode: String = "guest"
+    ) {
+        self.instance = instance
+        self.approvedRAMMiB = approvedRAMMiB
+        self.approvedVCPUs = approvedVCPUs
+        self.panelPort = panelPort
+        self.audioPort = audioPort
+        self.kernelPath = kernelPath
+        self.initrdPath = initrdPath
+        self.diskImagePath = diskImagePath
+        self.bootMode = bootMode
+    }
 
     public func formattedQEMUCmdline() -> String {
         var buf = [CChar](repeating: 0, count: 4096)
@@ -109,7 +132,7 @@ public final class VirtualMachineSession: @unchecked Sendable {
         self.input.macInputMode = instance.macInputMode
     }
 
-    public func start(kernelPath: String, initrdPath: String) throws {
+    public func start(kernelPath: String, initrdPath: String, bootMode: String = "guest") throws {
         let jitState = transport.detectJITState(preferredMode: instance.executionMode)
         diagnostics.resetForNewBoot(backend: instance.backend, jitState: jitState)
         telemetry.markBootStarted()
@@ -123,9 +146,14 @@ public final class VirtualMachineSession: @unchecked Sendable {
             throw NSError(domain: "DarwinariumSession", code: 2001, userInfo: [NSLocalizedDescriptionKey: msg])
         }
 
-        let requestedRAM = instance.autoMemorySelection
-            ? MemoryBudgetValidator.automaticRAMMiB(for: instance.family, executionMode: instance.executionMode)
-            : instance.memoryMiB
+        let requestedRAM: Int
+        if bootMode == "probe" {
+            requestedRAM = 1024
+        } else {
+            requestedRAM = instance.autoMemorySelection
+                ? MemoryBudgetValidator.automaticRAMMiB(for: instance.family, executionMode: instance.executionMode)
+                : instance.memoryMiB
+        }
 
         let budget = MemoryBudgetValidator.evaluate(
             requestedRAMMiB: requestedRAM,
@@ -149,7 +177,8 @@ public final class VirtualMachineSession: @unchecked Sendable {
             audioPort: DarwinariumIdentity.defaultAudioPort,
             kernelPath: kernelPath,
             initrdPath: initrdPath,
-            diskImagePath: diskPath
+            diskImagePath: diskPath,
+            bootMode: bootMode
         )
 
         diagnostics.setBootStage(.startingVM)

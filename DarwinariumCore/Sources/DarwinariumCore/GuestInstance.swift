@@ -63,7 +63,7 @@ public struct GuestInstance: Codable, Identifiable, Hashable, Sendable {
         memoryMiB: Int? = nil,
         vcpuCount: Int = 2,
         resolution: ResolutionPreset? = nil,
-        executionMode: CPUExecutionMode = .tciNoJIT
+        executionMode: CPUExecutionMode = .tcgOptionalJIT
     ) {
         self.id = id
         self.name = name

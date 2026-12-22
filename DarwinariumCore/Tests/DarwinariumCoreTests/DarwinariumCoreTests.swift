@@ -96,4 +96,15 @@ final class DarwinariumCoreTests: XCTestCase {
         let crc = FirmwareManager.crc32Update(crc: 0, data: data)
         XCTAssertEqual(crc, 0xCBF43926)
     }
+
+    func testJITProbeAndStikDebugURL() {
+        let probe = JITProbeSnapshot.current()
+        XCTAssertGreaterThan(probe.pid, 0)
+        XCTAssertFalse(probe.summary.isEmpty)
+        let url = StikDebugURLBuilder.enableJITURL(bundleIdentifier: "space.dksocial.darwinarium", pid: 4242)
+        XCTAssertEqual(
+            url?.absoluteString,
+            "stikdebug://enable-jit?bundle-id=space.dksocial.darwinarium&pid=4242&script-name=universal.js"
+        )
+    }
 }

@@ -1,11 +1,32 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#ifndef __APPLE__
+#define _POSIX_C_SOURCE 200809L
+#endif
 
 #include "darwinarium_bridge.h"
 
+#include <dlfcn.h>
+#include <errno.h>
 #include <pthread.h>
+#include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/mman.h>
+#include <unistd.h>
+
+#ifdef __APPLE__
+#include <TargetConditionals.h>
+#include <sys/sysctl.h>
+#include <sys/types.h>
+extern int csops(pid_t pid, unsigned int ops, void *useraddr, size_t usersize);
+#define DRW_CS_OPS_STATUS 0u
+#define DRW_CS_KILL       0x00000200u
+#define DRW_CS_DEBUGGED   0x10000000u
+#ifndef MAP_JIT
+#define MAP_JIT           0x0800
+#endif
+#endif
 
 static uint32_t read_u32_le(const uint8_t *p) {
     return (uint32_t)p[0] |
@@ -314,6 +335,179 @@ drw_boot_stage_t drw_parse_boot_stage_line(const char *line, drw_boot_stage_t cu
     if (strstr(line, "Linux version ") || strstr(line, "Booting Linux on physical CPU")) return DRW_BOOT_LINUX_KERNEL;
     if (strstr(line, "Kernel panic") || strstr(line, "[DARWINARIUM:STAGE=FAILED]")) return DRW_BOOT_FAILED;
     return current;
+}
+
+void drw_probe_jit_status(drw_jit_probe_t *out) {
+    if (!out) return;
+    memset(out, 0, sizeof(*out));
+    out->pid = (int32_t)getpid();
+
+#ifdef __APPLE__
+    uint32_t flags = 0;
+    if (csops(getpid(), DRW_CS_OPS_STATUS, &flags, sizeof(flags)) == 0) {
+        out->csops_ok = true;
+        out->csops_flags = flags;
+        out->cs_debugged = (flags & DRW_CS_DEBUGGED) != 0;
+        out->cs_kill_disabled = (flags & DRW_CS_KILL) == 0;
+    }
+
+    int mib[4] = { CTL_KERN, KERN_PROC, KERN_PROC_PID, getpid() };
+    struct kinfo_proc kp;
+    memset(&kp, 0, sizeof(kp));
+    size_t kpsize = sizeof(kp);
+    if (sysctl(mib, 4, &kp, &kpsize, NULL, 0) == 0) {
+        out->p_traced = (kp.kp_proc.p_flag & P_TRACED) != 0;
+    }
+
+    // Real executable-memory probe: on iOS 18-27, MAP_JIT RWX mapping succeeds only when
+    // JIT/debugger/TXM blessing is actually active for this process.
+    void *p = mmap(NULL, 16384, PROT_READ | PROT_WRITE | PROT_EXEC,
+                   MAP_PRIVATE | MAP_ANON | MAP_JIT, -1, 0);
+    if (p != MAP_FAILED && p != NULL) {
+        out->map_jit_ok = true;
+        munmap(p, 16384);
+    }
+
+    out->jit_available = out->cs_debugged || out->p_traced || out->map_jit_ok || out->cs_kill_disabled;
+    snprintf(out->summary, sizeof(out->summary),
+             "PID=%d csops=0x%08x CS_DEBUGGED=%d P_TRACED=%d MAP_JIT=%d -> %s",
+             out->pid,
+             out->csops_flags,
+             out->cs_debugged ? 1 : 0,
+             out->p_traced ? 1 : 0,
+             out->map_jit_ok ? 1 : 0,
+             out->jit_available ? "JIT ACTIVE" : "NO-JIT (TCI)");
+#else
+    out->jit_available = true;
+    snprintf(out->summary, sizeof(out->summary), "PID=%d non-Apple host -> TCG JIT available", out->pid);
+#endif
+}
+
+typedef int (*drw_qemu_init_fn)(int, const char *[], const char *[]);
+typedef void (*drw_qemu_main_loop_fn)(void);
+typedef void (*drw_qemu_cleanup_fn)(void);
+
+typedef struct {
+    drw_qemu_init_fn init_fn;
+    drw_qemu_main_loop_fn loop_fn;
+    drw_qemu_cleanup_fn cleanup_fn;
+    int argc;
+    const char **argv;
+    int32_t exit_code;
+} drw_qemu_thread_ctx_t;
+
+static pthread_t g_drw_qemu_thread;
+static volatile int g_drw_qemu_thread_active = 0;
+
+static void *drw_qemu_thread_entry(void *arg) {
+    drw_qemu_thread_ctx_t *ctx = (drw_qemu_thread_ctx_t *)arg;
+    g_drw_qemu_thread = pthread_self();
+    g_drw_qemu_thread_active = 1;
+    signal(SIGPIPE, SIG_IGN);
+
+    const char *empty_env[1] = { NULL };
+    int ret = ctx->init_fn(ctx->argc, ctx->argv, empty_env);
+    ctx->exit_code = (int32_t)ret;
+    if (ret == 0) {
+        ctx->loop_fn();
+        if (ctx->cleanup_fn) {
+            ctx->cleanup_fn();
+        }
+    }
+    g_drw_qemu_thread_active = 0;
+    return NULL;
+}
+
+int32_t drw_qemu_run_framework(
+    const char *dylib_path,
+    int argc,
+    const char *const *argv,
+    char *err_buf,
+    size_t err_cap
+) {
+    if (!dylib_path || !dylib_path[0] || argc <= 0 || !argv) {
+        if (err_buf && err_cap > 0) snprintf(err_buf, err_cap, "Invalid QEMU framework launch arguments");
+        return -1;
+    }
+
+    void *handle = dlopen(dylib_path, RTLD_LOCAL);
+    if (!handle) {
+        const char *dle = dlerror();
+        if (err_buf && err_cap > 0) {
+            snprintf(err_buf, err_cap, "dlopen(%s) failed: %s", dylib_path, dle ? dle : "unknown");
+        }
+        return -2;
+    }
+
+    drw_qemu_init_fn init_fn = (drw_qemu_init_fn)dlsym(handle, "qemu_init");
+    drw_qemu_main_loop_fn loop_fn = (drw_qemu_main_loop_fn)dlsym(handle, "qemu_main_loop");
+    drw_qemu_cleanup_fn cleanup_fn = (drw_qemu_cleanup_fn)dlsym(handle, "qemu_cleanup");
+
+    if (!init_fn || !loop_fn) {
+        const char *dle = dlerror();
+        if (err_buf && err_cap > 0) {
+            snprintf(err_buf, err_cap, "dlsym(qemu_init/qemu_main_loop) failed: %s", dle ? dle : "missing symbol");
+        }
+        dlclose(handle);
+        return -3;
+    }
+
+#ifdef __APPLE__
+    static int atexit_installed = 0;
+    if (!atexit_installed) {
+        atexit_installed = 1;
+        atexit_b(^{
+            if (g_drw_qemu_thread_active && pthread_equal(pthread_self(), g_drw_qemu_thread)) {
+                g_drw_qemu_thread_active = 0;
+                pthread_exit(NULL);
+            }
+        });
+    }
+#endif
+
+    // Copy argv strings so QEMU's getopt/mutators never touch Swift temporary pointers
+    const char **argv_copy = (const char **)calloc((size_t)argc + 1, sizeof(char *));
+    if (!argv_copy) {
+        dlclose(handle);
+        return -4;
+    }
+    for (int i = 0; i < argc; ++i) {
+        argv_copy[i] = argv[i] ? strdup(argv[i]) : strdup("");
+    }
+
+    drw_qemu_thread_ctx_t ctx;
+    memset(&ctx, 0, sizeof(ctx));
+    ctx.init_fn = init_fn;
+    ctx.loop_fn = loop_fn;
+    ctx.cleanup_fn = cleanup_fn;
+    ctx.argc = argc;
+    ctx.argv = argv_copy;
+    ctx.exit_code = 0;
+
+    pthread_attr_t attr;
+    pthread_attr_init(&attr);
+    pthread_attr_setstacksize(&attr, 8u * 1024u * 1024u);
+#ifdef __APPLE__
+    pthread_attr_set_qos_class_np(&attr, QOS_CLASS_USER_INTERACTIVE, 0);
+#endif
+
+    pthread_t th;
+    int rc = pthread_create(&th, &attr, drw_qemu_thread_entry, &ctx);
+    pthread_attr_destroy(&attr);
+
+    if (rc != 0) {
+        if (err_buf && err_cap > 0) snprintf(err_buf, err_cap, "pthread_create failed: %d", rc);
+        for (int i = 0; i < argc; ++i) free((void *)argv_copy[i]);
+        free(argv_copy);
+        dlclose(handle);
+        return -5;
+    }
+
+    pthread_join(th, NULL);
+    for (int i = 0; i < argc; ++i) free((void *)argv_copy[i]);
+    free(argv_copy);
+    dlclose(handle);
+    return ctx.exit_code;
 }
 
 struct drw_pcm_ring {

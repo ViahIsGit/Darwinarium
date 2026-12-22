@@ -46,8 +46,8 @@ struct GuestSessionView: View {
             }
             .ignoresSafeArea()
 
-            // Never-stuck boot / error overlay: ALWAYS allows inspecting logs or aborting
-            if appState.activeBootStage != .ready {
+            // Never-stuck boot / serial overlay: stays visible until the first real framebuffer arrives
+            if appState.activeBootStage != .ready || appState.telemetry.framesPresented == 0 {
                 bootDiagnosticOverlay
             }
 
@@ -65,7 +65,7 @@ struct GuestSessionView: View {
             }
 
             // macOS Modifier Bar (Command, Option, Control, Shift, Escape, Tab + Drag toggle)
-            if isMacGuest && appState.activeBootStage == .ready {
+            if isMacGuest && appState.activeBootStage == .ready && appState.telemetry.framesPresented > 0 {
                 VStack {
                     Spacer()
                     macModifierBar
@@ -149,6 +149,10 @@ struct GuestSessionView: View {
                     Image(systemName: "exclamationmark.triangle.fill")
                         .font(.title2)
                         .foregroundStyle(DarwinariumTheme.statusRed)
+                } else if appState.activeBootStage == .ready {
+                    Image(systemName: "checkmark.circle.fill")
+                        .font(.title2)
+                        .foregroundStyle(DarwinariumTheme.statusGreen)
                 } else {
                     ProgressView()
                         .tint(DarwinariumTheme.accentPurple)

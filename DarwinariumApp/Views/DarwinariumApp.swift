@@ -17,6 +17,7 @@ final class DarwinariumAppState: ObservableObject {
     @Published var firmwareProgress: FirmwareProgress = .idle
     @Published var isSessionPresented: Bool = false
     @Published var lastErrorBanner: String?
+    @Published var jitProbe: JITProbeSnapshot = .current()
 
     let store = InstanceStore()
     let firmwareManager = FirmwareManager()
@@ -30,10 +31,23 @@ final class DarwinariumAppState: ObservableObject {
     private var telemetryTimer: Task<Void, Never>?
 
     init() {
+        refreshJITStatus()
         reloadInstances()
         if instances.isEmpty {
             seedInitialCatalog()
         }
+    }
+
+    func refreshJITStatus() {
+        jitProbe = JITProbeSnapshot.current()
+    }
+
+    func requestStikDebugJIT() {
+        refreshJITStatus()
+        #if canImport(UIKit)
+        guard let url = StikDebugURLBuilder.enableJITURL(pid: jitProbe.pid) else { return }
+        UIApplication.shared.open(url)
+        #endif
     }
 
     func reloadInstances() {
@@ -77,8 +91,14 @@ final class DarwinariumAppState: ObservableObject {
         }
     }
 
-    func launch(instance: GuestInstance) {
+    func launchProbeSelfTest() {
+        let probeInstance = instances.first ?? GuestInstance(name: "Linux ARM64 + ikernel Probe (P3)", profile: .iPhone14)
+        launch(instance: probeInstance, bootMode: "probe")
+    }
+
+    func launch(instance: GuestInstance, bootMode: String = "guest") {
         DarwinariumTheme.triggerHaptic(.medium)
+        refreshJITStatus()
         lastErrorBanner = nil
         liveLogs = []
         activeBootStage = .validatingBudget
@@ -87,8 +107,10 @@ final class DarwinariumAppState: ObservableObject {
         var mutable = instance
         mutable.lastBootedAt = Date()
         mutable.state = .booting
-        _ = try? store.save(mutable)
-        reloadInstances()
+        if bootMode == "guest" {
+            _ = try? store.save(mutable)
+            reloadInstances()
+        }
 
         let diag = DiagnosticsEngine()
         let perf = PerformanceTelemetryMonitor()
@@ -138,7 +160,7 @@ final class DarwinariumAppState: ObservableObject {
             Task { @MainActor [weak self] in
                 guard let self else { return }
                 self.activeLifecycleState = state
-                if var cur = self.activeInstance {
+                if bootMode == "guest", var cur = self.activeInstance {
                     cur.state = state
                     cur.lastExitReason = session.diagnostics.lastExitReason
                     _ = try? self.store.save(cur)
@@ -159,7 +181,7 @@ final class DarwinariumAppState: ObservableObject {
             ?? store.baseDirectory.appendingPathComponent("LinuxGuest/initramfs.cpio.gz").path
 
         do {
-            try session.start(kernelPath: kernelPath, initrdPath: initrdPath)
+            try session.start(kernelPath: kernelPath, initrdPath: initrdPath, bootMode: bootMode)
         } catch {
             lastErrorBanner = error.localizedDescription
             activeBootStage = .failed
@@ -231,6 +253,8 @@ struct DarwinariumApp: App {
                 .onChange(of: scenePhase) { _, phase in
                     if phase == .background {
                         appState.suspendForBackground()
+                    } else if phase == .active {
+                        appState.refreshJITStatus()
                     }
                 }
         }

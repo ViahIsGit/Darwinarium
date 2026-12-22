@@ -167,6 +167,32 @@ size_t drw_format_qemu_cmdline(const drw_vm_launch_spec_t *spec, char *out_buf, 
 // Boot stage parser from Linux serial / darwinarium-agent output line
 drw_boot_stage_t drw_parse_boot_stage_line(const char *line, drw_boot_stage_t current);
 
+// Real iOS / Darwin JIT capability probe (csops CS_DEBUGGED, CS_KILL, sysctl P_TRACED, mmap MAP_JIT)
+typedef struct {
+    int32_t pid;
+    uint32_t csops_flags;
+    bool csops_ok;
+    bool cs_debugged;
+    bool cs_kill_disabled;
+    bool p_traced;
+    bool map_jit_ok;
+    bool jit_available;
+    char summary[256];
+} drw_jit_probe_t;
+
+void drw_probe_jit_status(drw_jit_probe_t *out);
+
+// Launches an embedded QEMU ARM64 framework binary (e.g. qemu-aarch64-softmmu or qemu-aarch64-softmmu-jit)
+// on a dedicated pthread with atexit_b exit() trapping so QEMU termination never kills the iOS host app.
+// Returns 0 on clean VM poweroff, non-zero on error, writing error details into err_buf if provided.
+int32_t drw_qemu_run_framework(
+    const char *dylib_path,
+    int argc,
+    const char *const *argv,
+    char *err_buf,
+    size_t err_cap
+);
+
 // Lock-safe PCM ring buffer for AVAudioEngine sink
 typedef struct drw_pcm_ring drw_pcm_ring_t;
 drw_pcm_ring_t *drw_pcm_ring_create(size_t capacity_bytes);
