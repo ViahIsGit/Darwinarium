@@ -9,16 +9,16 @@
 | Checkpoint | Description | Linux ARM64 / QEMU | macOS / Xcode | iOS Simulator | Physical iPhone 16 | Overall Status |
 | :--- | :--- | :---: | :---: | :---: | :---: | :--- |
 | **P0** | Full upstream audit (`iDroid`, `Lomirium`, `UTM`) + compatibility matrix | **Verified** | N/A | N/A | N/A | **DONE** |
-| **P1** | Compilable iOS SwiftUI + Metal + `DarwinariumCore` Xcode project | **Validated (C ABI + pbxproj + plist)** | Ready in CI (`build-ios.yml`) | Pending macOS runner | Pending sideload | **IN PROGRESS (Pending macOS `xcodebuild`)** |
-| **P2** | Minimal Linux ARM64 booting (kernel, PID 1 init, seccomp/BPF, VirtIO-Blk ext4, VirtIO-Net) | **Verified LIVE in `qemu-system-aarch64`** | Pending QEMU iOS XCFramework link | Pending macOS | Pending iPhone 16 | **VERIFIED ON LINUX ARM64 / QEMU; PENDING IN-APP iOS LINK** |
+| **P1** | Compilable iOS SwiftUI + Metal + `DarwinariumCore` Xcode project | **Verified (C ABI + pbxproj + plist)** | **Verified LIVE on macOS CI (`51070528204`)** | Pending Simulator UI test | Pending sideload | **DONE (macOS `xcodebuild` + `swift test` PASS)** |
+| **P2** | Minimal Linux ARM64 booting (kernel, PID 1 init, seccomp/BPF, VirtIO-Blk ext4, VirtIO-Net) | **Verified LIVE in `qemu-system-aarch64`** | Packaged into `Darwinarium.app/LinuxGuest/` | Pending macOS | Pending iPhone 16 | **VERIFIED ON LINUX ARM64 / QEMU; PENDING IN-APP QEMU XCFRAMEWORK LINK** |
 | **P3** | Upstream static ARM64 `ikernel` executing a real minimal ARM64 Mach-O guest program | **Verified LIVE inside QEMU Linux ARM64** | N/A (runs inside Linux VM) | Pending | Pending iPhone 16 | **VERIFIED ON LINUX ARM64 / QEMU** |
-| **P4** | Real firmware preparation (`fwprep` build, tests, IPSW/CDN manager) | **Verified (`fwprep` compiled + unit tests pass; no Apple IPSW bundled)** | Ready (`FirmwareManager.swift`) | Pending | Pending user-supplied IPSW | **TOOLING VERIFIED; FULL 11–25 GB IPSW RUN REQUIRES USER FIRMWARE** |
+| **P4** | Real firmware preparation (`fwprep` build, tests, IPSW/CDN manager) | **Verified (`fwprep` compiled + unit tests pass; no Apple IPSW bundled)** | **Verified (`FirmwareManager` tests PASS)** | Pending | Pending user-supplied IPSW | **TOOLING VERIFIED; FULL 11–25 GB IPSW RUN REQUIRES USER FIRMWARE** |
 | **P5** | Guest `/sbin/launchd` boot | Pending user-supplied iOS/macOS IPSW | Pending | Pending | Pending | **READY FOR FIRMWARE INPUT** |
-| **P6** | First real guest framebuffer (`IDFB` -> Metal `MTKView`) | Wire protocol & Metal shader implemented; C/Swift decoder verified | Pending macOS compile | Pending | Pending | **PROTOCOL VERIFIED; LIVE FRAME PENDING P5** |
+| **P6** | First real guest framebuffer (`IDFB` -> Metal `MTKView`) | Wire protocol & C decoder verified | **`default.metallib` compiled in Xcode** | Pending | Pending | **PROTOCOL & METAL SHADER VERIFIED; LIVE FRAME PENDING P5** |
 | **P7** | Functional iOS `SpringBoard` | Pending P5–P6 with `iPhone14,7` 24B156 IPSW | Pending | Pending | Pending | **NOT YET REACHED** |
 | **P8** | Functional macOS Desktop (`WindowServer`, `LoginWindow`, `Finder`, `Dock`) | Pending P5–P6 with `MacBookAir10,1` 26B131 IPSW | Pending | Pending | Pending | **NOT YET REACHED** |
-| **P9** | Controls (trackpad/modifiers/multitouch), VirtIO-Net, `AVAudioEngine`, persistence | Core code, VirtIO-Net & ext4 persistence verified in QEMU; C PCM ring & input codecs verified | Pending macOS tests | Pending | Pending | **IMPLEMENTED; END-TO-END GUEST VERIFICATION PENDING P7/P8** |
-| **P10** | Optimization & unsigned IPA generation (`Darwinarium-0.1.0-alpha-unsigned.ipa`) | Source ZIP + SHA-256 generated; CI workflow ready | Configured in `.github/workflows/build-ios.yml` | Pending | Pending | **CI PIPELINE READY; IPA REQUIRES MACOS RUNNER** |
+| **P9** | Controls (trackpad/modifiers/multitouch), VirtIO-Net, `AVAudioEngine`, persistence | Core code, VirtIO-Net & ext4 persistence verified in QEMU; C PCM ring & input codecs verified | **Verified (`DarwinariumCoreTests` PASS)** | Pending | Pending | **IMPLEMENTED; END-TO-END GUEST VERIFICATION PENDING P7/P8** |
+| **P10** | Optimization & unsigned IPA generation (`Darwinarium-0.1.0-alpha-unsigned.ipa`) | Source ZIP + SHA-256 generated | **Verified LIVE (`Darwinarium-0.1.0-alpha-unsigned.ipa`, 13 MiB, SHA-256 `d889b187...`)** | N/A | Ready to sideload | **UNSIGNED IPA GENERATED & VERIFIED** |
 
 ---
 
