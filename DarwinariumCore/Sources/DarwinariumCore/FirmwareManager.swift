@@ -24,6 +24,22 @@ public struct FirmwareProgress: Sendable, Equatable {
     public let currentItem: String
     public let detailMessage: String
 
+    public init(
+        stage: FirmwarePrepStage,
+        fractionCompleted: Double,
+        bytesCompleted: Int64,
+        bytesTotal: Int64,
+        currentItem: String,
+        detailMessage: String
+    ) {
+        self.stage = stage
+        self.fractionCompleted = fractionCompleted
+        self.bytesCompleted = bytesCompleted
+        self.bytesTotal = bytesTotal
+        self.currentItem = currentItem
+        self.detailMessage = detailMessage
+    }
+
     public static let idle = FirmwareProgress(
         stage: .idle,
         fractionCompleted: 0,

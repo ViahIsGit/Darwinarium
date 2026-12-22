@@ -34,6 +34,12 @@ public struct AudioStreamFormat: Sendable, Equatable {
     public let sampleRate: UInt32
     public let channels: UInt32
     public let bitsPerSample: UInt32
+
+    public init(sampleRate: UInt32, channels: UInt32, bitsPerSample: UInt32) {
+        self.sampleRate = sampleRate
+        self.channels = channels
+        self.bitsPerSample = bitsPerSample
+    }
 }
 
 public enum HostLinkPacket: Sendable {
